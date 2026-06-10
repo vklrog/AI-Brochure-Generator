@@ -8,8 +8,6 @@ client = OpenAI(
     api_key=os.getenv("Gfapi"),
     base_url="https://generativelanguage.googleapis.com/v1beta/openai/"
 )
-
-
 class BrochureGenerator:
 
     def generate(self, website_content: str) -> str:

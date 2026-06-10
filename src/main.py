@@ -1,22 +1,58 @@
+from crawler import WebsiteCrawler
 from scraper import WebsiteScraper
 from brochure_generator import BrochureGenerator
+
+from pathlib import Path
+
+
+def save_output(content: str) -> None:
+    output_dir = Path("outputs")
+    output_dir.mkdir(exist_ok=True)
+
+    output_file = output_dir / "brochure.md"
+
+    output_file.write_text(
+        content,
+        encoding="utf-8"
+    )
 
 
 def main():
 
-    url = input("Enter company URL: ")
+    url = input("Enter website URL: ").strip()
 
+    crawler = WebsiteCrawler()
     scraper = WebsiteScraper()
-    brochure_generator = BrochureGenerator()
+    generator = BrochureGenerator()
 
-    website_data = scraper.scrape(url)
+    print("\nFinding important pages...")
 
-    brochure = brochure_generator.generate(
-        website_data["content"]
-    )
+    links = crawler.get_relevant_links(url)
 
-    print("\n")
-    print(brochure)
+    if not links:
+        print("No relevant links found.")
+        return
+
+    print(f"Found {len(links)} pages")
+
+    all_content = ""
+
+    for link in links[:5]:
+
+        print(f"Scraping: {link}")
+
+        page_content = scraper.scrape_page(link)
+
+        all_content += page_content
+        all_content += "\n\n"
+
+    print("\nGenerating brochure...")
+
+    brochure = generator.generate(all_content)
+
+    save_output(brochure)
+
+    print("\nBrochure saved to outputs/brochure.md")
 
 
 if __name__ == "__main__":
